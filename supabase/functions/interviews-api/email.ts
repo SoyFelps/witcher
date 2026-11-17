@@ -59,8 +59,8 @@ function visibleOnPage(accent: string, min: number): string {
   return color;
 }
 
-// The Nellio logo is a PNG hosted on the Nellio site (e-mail clients do not show SVG). It is the same file the Pathway e-mails use.
-export const LOGO_URL = "https://nellio.app/brand/nellio-logo-email.png";
+// The header of the e-mail is a PNG hosted on the Nellio site (e-mail clients do not show SVG): dark green, curved bottom edge, white logo. It is the same file the Pathway e-mails use.
+export const HEADER_URL = "https://nellio.app/brand/nellio-email-header.png";
 
 export function mailColors(accent: string): { accent: string; text: string; edge: string; strong: string } {
   return { accent, text: luminance(accent) > 0.4 ? MAIL_INK : "#ffffff", edge: visibleOnPage(accent, 2), strong: visibleOnPage(accent, 3) };
@@ -234,8 +234,12 @@ export function buildInvitationEmail(input: InvitationInput): InvitationEmail {
         <td align="center">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e2e9e4;border-radius:12px;">
             <tr>
+              <td style="padding:0;line-height:0;font-size:0;">
+                <img src="${HEADER_URL}" width="520" height="110" alt="Nellio" style="display:block;width:100%;max-width:520px;height:auto;border:0;outline:none;">
+              </td>
+            </tr>
+            <tr>
               <td style="padding:32px;">
-                <img src="${LOGO_URL}" width="120" height="38" alt="Nellio" style="display:block;border:0;outline:none;margin:0 0 24px;">
                 <p style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:${colors.strong};font-weight:700;">${input.isResend ? c.labelResend : c.labelNew}</p>
                 <h1 style="margin:0 0 20px;font-size:22px;line-height:1.3;color:#17251e;">${c.heading(n)}</h1>
                 <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#34463a;">${c.introHtml(co, j)}</p>
