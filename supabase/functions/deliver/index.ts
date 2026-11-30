@@ -22,7 +22,7 @@ const admin = projectUrl && serviceKey
   ? createClient(projectUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
   : null;
 
-const COLUMNS = "id,external_id,status,notify_event,impression,evaluation,completed_at,abandoned_at,language_flag,notify_attempts";
+const COLUMNS = "id,external_id,status,notify_event,impression,evaluation,completed_at,abandoned_at,language_flag,notify_attempts,ai_usage";
 
 function reply(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });

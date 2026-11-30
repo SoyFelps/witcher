@@ -42,6 +42,17 @@ test('the payload carries ids, state and impression only: no name, e-mail, trans
   assert.ok(!/Marina|example\.com|Solid answers/.test(text));
 });
 
+test('the payload carries the AI tokens of the interview (numbers only, per model) and cleans anything else', async () => {
+  const { buildEventPayload, cleanUsage } = await webhook();
+  const usage = { 'gemini-3.6-flash': { in_text: 3539, in_audio: 3216, out: 805, calls: 5 } };
+  assert.deepEqual(buildEventPayload(row({ ai_usage: usage }), new Date()).interview.usage, usage);
+  assert.deepEqual(buildEventPayload(row(), new Date()).interview.usage, {}, 'an old row with no usage sends an empty object');
+  assert.deepEqual(cleanUsage({ m: { in_text: '12', in_audio: -4, out: 'x', calls: 2.6, secret: 'candidate words', evaluation: 'text' }, bad: 'oops', '': { out: 1 } }), { m: { in_text: 12, in_audio: 0, out: 0, calls: 3 } });
+  assert.deepEqual(cleanUsage(null), {});
+  assert.deepEqual(cleanUsage([1, 2]), {});
+  assert.ok(!JSON.stringify(buildEventPayload(row({ ai_usage: { m: { out: 1, note: 'Marina says hi' } } }), new Date())).includes('Marina says hi'));
+});
+
 test('evaluationReady is false when the AI wrote no evaluation or no impression', async () => {
   const { buildEventPayload } = await webhook();
   assert.equal(buildEventPayload(row({ impression: null }), new Date()).interview.evaluationReady, false);

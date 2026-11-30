@@ -17,6 +17,23 @@ export interface NotifyRow {
   completed_at: string | null;
   abandoned_at: string | null;
   language_flag: boolean;
+  ai_usage?: unknown; // tokens the AI used on this interview so far, per model (numbers only; see usage.ts)
+}
+
+/**
+ * The tokens the AI used on the interview, TOTAL so far, per model: { "gemini-3.6-flash": { in_text, in_audio, out, calls } }. Numbers only. Pathway turns them into
+ * AI credits and records only what is new since the last notice, so a notice sent again (a retry, or after a redone evaluation) never counts twice.
+ */
+export function cleanUsage(value: unknown): Record<string, { in_text: number; in_audio: number; out: number; calls: number }> {
+  const out: Record<string, { in_text: number; in_audio: number; out: number; calls: number }> = {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) return out;
+  const whole = (n: unknown) => (Number.isFinite(Number(n)) ? Math.max(0, Math.round(Number(n))) : 0);
+  for (const [model, item] of Object.entries(value as Record<string, unknown>).slice(0, 10)) {
+    if (!item || typeof item !== "object" || model.length < 1 || model.length > 80) continue;
+    const v = item as Record<string, unknown>;
+    out[model] = { in_text: whole(v.in_text), in_audio: whole(v.in_audio), out: whole(v.out), calls: whole(v.calls) };
+  }
+  return out;
 }
 
 /** What is sent. `evaluationReady` is false when the AI could not write the evaluation (Pathway then offers a retry). */
@@ -33,6 +50,7 @@ export function buildEventPayload(row: NotifyRow, now: Date) {
       completedAt: row.completed_at,
       abandonedAt: row.abandoned_at,
       evaluationReady: Boolean(row.evaluation) && row.impression !== null,
+      usage: cleanUsage(row.ai_usage),
     },
   };
 }
