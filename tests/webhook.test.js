@@ -16,7 +16,7 @@ const row = (extra = {}) => ({
 });
 
 test('the files shared by the session and interviews-api functions are identical copies', () => {
-  for (const file of ['ai.ts', 'gemini.ts', 'flow.ts', 'evaluate.ts', 'crypto.ts']) {
+  for (const file of ['ai.ts', 'gemini.ts', 'flow.ts', 'evaluate.ts', 'crypto.ts', 'usage.ts']) {
     assert.equal(read(`supabase/functions/interviews-api/${file}`), read(`supabase/functions/session/${file}`), file);
   }
 });

@@ -4,6 +4,7 @@ import { hashCode, randomToken, sha256Hex, timingSafeEqual } from "./crypto.ts";
 import { type AiProvider, stubProvider, type TranscriptLine } from "./ai.ts";
 import { createGeminiProvider } from "./gemini.ts";
 import { buildFinalEvaluation } from "./evaluate.ts";
+import { createUsageRecorder, saveUsage } from "./usage.ts";
 import { closingText, DEFAULT_LANGUAGE, followUpFallback, type Lang, normalizeLanguage, sameLanguage } from "./language.ts";
 import {
   ABANDON_AFTER_SECONDS,
@@ -251,8 +252,10 @@ async function actionAnswer(req: Request, body: Record<string, unknown>) {
       const { data: last } = await admin!.from("interview_messages").select("body").eq("interview_id", row.id).eq("role", "ai").order("seq", { ascending: false }).limit(1);
       promptText = last?.[0]?.body ?? questions[position.qIndex];
     }
+    const usage = createUsageRecorder(); // tokens used by this answer (numbers only), saved whether the AI answered or not
     try {
       analysis = await provider.analyseAnswer({
+        onUsage: usage.onUsage,
         job: row.job_title,
         role: row.role_title,
         company: row.company_name,
@@ -265,8 +268,10 @@ async function actionAnswer(req: Request, body: Record<string, unknown>) {
       });
     } catch (error) {
       console.error("AI analysis failed:", error instanceof Error ? error.message : "unknown error");
+      await saveUsage(admin!, row.id, usage);
       return fail(req, 502, "ai_unavailable");
     }
+    await saveUsage(admin!, row.id, usage);
   }
 
   const next = nextStep(position, questions.length, { skipped, onTopic: analysis.onTopic, offensive: analysis.offensive });
@@ -316,11 +321,13 @@ async function actionAnswer(req: Request, body: Record<string, unknown>) {
 async function finish(row: Row, languageFlag: boolean) {
   const { data, error: linesError } = await admin!.from("interview_messages").select("role,kind,body").eq("interview_id", row.id).order("seq");
   if (linesError) console.error("Reading the messages failed:", linesError.message);
+  const usage = createUsageRecorder();
   const final = await buildFinalEvaluation(
     linesError ? null : aiProvider(),
-    { job: row.job_title, role: row.role_title, company: row.company_name, lines: (data ?? []) as TranscriptLine[], language: langOf(row) },
+    { job: row.job_title, role: row.role_title, company: row.company_name, lines: (data ?? []) as TranscriptLine[], language: langOf(row), onUsage: usage.onUsage },
     languageFlag,
   );
+  await saveUsage(admin!, row.id, usage); // before the result is marked ready, so the notice to Pathway can already carry it later
   const { error } = await admin!.from("interviews")
     .update({ evaluation: final.evaluation, impression: final.impression, notify_event: "completed", notify_state: "pending", notify_next_at: null })
     .eq("id", row.id);

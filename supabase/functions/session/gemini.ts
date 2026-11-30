@@ -4,6 +4,7 @@
 // createGeminiProvider talks to the network. Nothing the candidate said is ever logged or put into an error.
 import type { AiProvider, AnswerAnalysis, AnswerContext, Evaluation, EvaluationContext } from "./ai.ts";
 import { DEFAULT_LANGUAGE, type Lang, languageName } from "./language.ts";
+import { type UsageReport, usageFrom } from "./usage.ts";
 
 export const GEMINI_MODEL = "gemini-3.6-flash"; // pinned on purpose: never the moving "latest" alias
 export interface ModelChoice { name: string; thinkingLevel: string; timeoutMs: number }
@@ -187,7 +188,7 @@ export function createGeminiProvider(options: GeminiOptions): AiProvider {
   // (and the candidate can still send it again); the final evaluation runs in the background with nobody to retry
   // it, so it gets three rounds 25 s apart (a per-minute usage limit needs about that long to reset). `budgetMs`
   // stops new rounds when the call has already taken too long for the function to finish.
-  async function generate(request: { generationConfig: Record<string, unknown> }, pauses: number[], budgetMs: number, retryRateLimit: boolean): Promise<unknown> {
+  async function generate(request: { generationConfig: Record<string, unknown> }, pauses: number[], budgetMs: number, retryRateLimit: boolean, onUsage?: (report: UsageReport) => void): Promise<unknown> {
     let lastStatus = 0;
     const started = Date.now();
     for (let round = 0; round < pauses.length; round++) {
@@ -196,7 +197,7 @@ export function createGeminiProvider(options: GeminiOptions): AiProvider {
         await wait(pauses[round]);
       }
       const done = { stop: false };
-      const result = await runChain(request, done);
+      const result = await runChain(request, done, onUsage);
       if (result !== undefined) return result;
       lastStatus = done.status ?? 0;
       if (done.stop) break; // a bad request will not get better with another try
@@ -206,7 +207,7 @@ export function createGeminiProvider(options: GeminiOptions): AiProvider {
     throw new Error(`gemini_http_${lastStatus}`); // only the status: never a body, a key or anything the candidate said
   }
 
-  async function runChain(request: { generationConfig: Record<string, unknown> }, done: { stop: boolean; status?: number }): Promise<unknown | undefined> {
+  async function runChain(request: { generationConfig: Record<string, unknown> }, done: { stop: boolean; status?: number }, onUsage?: (report: UsageReport) => void): Promise<unknown | undefined> {
     for (const model of chain) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? model.timeoutMs);
@@ -217,7 +218,11 @@ export function createGeminiProvider(options: GeminiOptions): AiProvider {
           body: JSON.stringify({ ...request, generationConfig: { ...request.generationConfig, thinkingConfig: { thinkingLevel: model.thinkingLevel } } }),
           signal: controller.signal,
         });
-        if (response.ok) return await response.json();
+        if (response.ok) {
+          const data = await response.json();
+          try { onUsage?.(usageFrom(model.name, data)); } catch { /* measuring must never break an interview */ }
+          return data;
+        }
         done.status = response.status;
         if (!RETRY_STATUSES.has(response.status)) { done.stop = true; return undefined; } // a bad request will not get better with another model
       } catch {
@@ -231,10 +236,10 @@ export function createGeminiProvider(options: GeminiOptions): AiProvider {
 
   return {
     async analyseAnswer(context) {
-      return parseAnswerResponse(await generate(buildAnswerRequest(context), ANSWER_PAUSES, 60_000, false), context);
+      return parseAnswerResponse(await generate(buildAnswerRequest(context), ANSWER_PAUSES, 60_000, false, context.onUsage), context);
     },
     async evaluate(context) {
-      return parseEvaluationResponse(await generate(buildEvaluationRequest(context), EVALUATION_PAUSES, 110_000, true));
+      return parseEvaluationResponse(await generate(buildEvaluationRequest(context), EVALUATION_PAUSES, 110_000, true, context.onUsage));
     },
   };
 }

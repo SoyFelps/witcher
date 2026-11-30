@@ -14,7 +14,7 @@ const logic = () => load('supabase/functions/interviews-api/logic.ts');
 const mail = () => load('supabase/functions/interviews-api/email.ts');
 
 test('the shared language files are the same in both functions', () => {
-  for (const file of ['language.ts', 'flow.ts', 'evaluate.ts', 'ai.ts', 'gemini.ts', 'crypto.ts']) {
+  for (const file of ['language.ts', 'flow.ts', 'evaluate.ts', 'ai.ts', 'gemini.ts', 'crypto.ts', 'usage.ts']) {
     assert.equal(read(`supabase/functions/interviews-api/${file}`), read(`supabase/functions/session/${file}`), `${file} must be identical`);
   }
 });

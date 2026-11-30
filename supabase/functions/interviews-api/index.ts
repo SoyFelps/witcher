@@ -7,6 +7,7 @@ import { DEFAULT_LANGUAGE, normalizeLanguage } from "./language.ts";
 import { type AiProvider, stubProvider, type TranscriptLine } from "./ai.ts";
 import { createGeminiProvider } from "./gemini.ts";
 import { buildFinalEvaluation, canReevaluate } from "./evaluate.ts";
+import { createUsageRecorder, saveUsage } from "./usage.ts";
 
 // Server-to-server API used by Pathway (and later other clients). Every call needs the shared key in the
 // x-witcher-api-key header. The candidate never talks to this function: see the `session` function.
@@ -278,11 +279,13 @@ async function actionReevaluate(body: Record<string, unknown>) {
   const work = (async () => {
     const { data: lines, error } = await admin!.from("interview_messages").select("role,kind,body").eq("interview_id", row.id).order("seq");
     if (error) throw error;
+    const usage = createUsageRecorder();
     const final = await buildFinalEvaluation(
       provider,
-      { job: row.job_title, role: row.role_title, company: row.company_name, lines: (lines ?? []) as TranscriptLine[], language: normalizeLanguage(row.language) ?? DEFAULT_LANGUAGE },
+      { job: row.job_title, role: row.role_title, company: row.company_name, lines: (lines ?? []) as TranscriptLine[], language: normalizeLanguage(row.language) ?? DEFAULT_LANGUAGE, onUsage: usage.onUsage },
       Boolean(row.language_flag),
     );
+    await saveUsage(admin!, row.id, usage); // a redone evaluation costs too, even when the AI failed again
     // If the AI failed again, nothing is overwritten and no notice is sent: the client can simply ask once more later.
     const update = final.aiFailed
       ? { evaluating_until: null }

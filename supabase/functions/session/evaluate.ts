@@ -2,6 +2,7 @@
 // `interviews-api` function (the client asks to redo an evaluation the AI could not write). This file is copied into
 // each function folder; tests/functions.test.js checks the copies are identical. No Deno or network access of its own.
 import type { AiProvider, TranscriptLine } from "./ai.ts";
+import type { UsageReport } from "./usage.ts";
 import { impressionFor, tooManySkipped, withLanguageNote } from "./flow.ts";
 import { ALL_EVALUATION_FAILED_TEXTS, DEFAULT_LANGUAGE, evaluationFailedText, type Lang } from "./language.ts";
 
@@ -15,7 +16,7 @@ export interface FinalEvaluation {
 
 export async function buildFinalEvaluation(
   provider: AiProvider | null,
-  context: { job: string; role: string | null; company: string; lines: TranscriptLine[]; language?: Lang },
+  context: { job: string; role: string | null; company: string; lines: TranscriptLine[]; language?: Lang; onUsage?: (report: UsageReport) => void },
   languageFlag: boolean,
 ): Promise<FinalEvaluation> {
   const lang = context.language ?? DEFAULT_LANGUAGE;

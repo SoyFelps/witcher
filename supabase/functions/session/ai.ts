@@ -2,8 +2,10 @@
 // the Gemini provider replaces it in Phase 4. The audio is only ever held in memory for the duration of one call.
 
 import type { Lang } from "./language.ts";
+import type { UsageReport } from "./usage.ts";
 
 export interface AnswerContext {
+  onUsage?: (report: UsageReport) => void; // told how many tokens each Gemini answer used (see usage.ts); never any text
   job: string;
   role: string | null;
   company: string;
@@ -26,6 +28,7 @@ export interface AnswerAnalysis {
 export interface TranscriptLine { role: "ai" | "candidate"; kind: string; body: string | null }
 
 export interface EvaluationContext {
+  onUsage?: (report: UsageReport) => void;
   job: string;
   role: string | null;
   company: string;
