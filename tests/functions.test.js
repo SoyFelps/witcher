@@ -160,7 +160,7 @@ test('invitation e-mail has the link and code, escapes HTML and falls back to th
   assert.doesNotMatch(first.text, /replaces any code/);
   const again = buildInvitationEmail({ ...base, isResend: true, brandColor: 'javascript:alert(1)' });
   assert.match(again.text, /replaces any code from an earlier e-mail/);
-  assert.match(again.html, /#315f4a/, 'a bad colour never reaches the HTML');
+  assert.match(again.html, /#1f6b4a/, 'a bad colour never reaches the HTML');
   const evil = buildInvitationEmail({ ...base, name: '<script>alert(1)</script>' });
   assert.doesNotMatch(evil.html, /<script>/);
   assert.match(evil.subject, /Designer at CoreFront/);

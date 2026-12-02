@@ -103,6 +103,7 @@ async function sendInvitation(row: Row, code: string, isResend: boolean): Promis
     jobTitle: row.job_title,
     companyName: row.company_name,
     brandColor: row.brand_color,
+    logoUrl: row.logo_url,
     link: `${SITE_URL}interview.html#i=${row.link_id}`,
     code,
     expiresAt: row.expires_at,

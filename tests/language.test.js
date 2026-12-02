@@ -162,17 +162,18 @@ test('the API stores and reports the language of each interview', () => {
   assert.match(migration, /check \(language in \('en', 'pt', 'es'\)\)/);
 });
 
-test('the invitation e-mail starts with the Nellio header (a PNG on the Nellio site, in every language)', async () => {
-  const { buildInvitationEmail, HEADER_URL } = await mail();
-  assert.equal(HEADER_URL, 'https://nellio.app/brand/nellio-email-header.png');
+test('the invitation e-mail starts with the company logo, or its name in text without one (no Nellio band)', async () => {
+  const { buildInvitationEmail } = await mail();
   const base = { name: 'Ana', jobTitle: 'Cook', companyName: 'Le Lyon', link: 'https://x.test/i#i=1', code: '123456', expiresAt: '2026-11-11T12:00:00Z' };
   for (const lang of ['en', 'pt', 'es']) {
-    const mailBody = buildInvitationEmail({ ...base, language: lang });
-    assert.match(mailBody.html, /<img src="https:\/\/nellio\.app\/brand\/nellio-email-header\.png" width="520" height="110" alt="Nellio"/);
-    assert.ok(mailBody.html.indexOf('<img') < mailBody.html.indexOf('<h1'), 'the header comes before the heading');
-    assert.ok(!mailBody.text.includes('<img'));
+    const text = buildInvitationEmail({ ...base, language: lang });
+    assert.ok(!text.html.includes('<img'), 'no logo: the company name in text');
+    assert.ok(text.html.includes('>Le Lyon</span>'));
+    const logo = buildInvitationEmail({ ...base, language: lang, logoUrl: 'https://x.test/logo.png' });
+    assert.ok(logo.html.includes('<img src="https://x.test/logo.png" alt="Le Lyon" height="44"'));
+    assert.ok(logo.html.indexOf('<img') < logo.html.indexOf('<h1'), 'the logo comes before the heading');
+    assert.ok(!logo.text.includes('<img'));
   }
-  // a name written as an image tag stays escaped: the header is the only <img> in the e-mail
-  const hostile = buildInvitationEmail({ ...base, name: '<img src=x onerror=1>' });
-  assert.equal(hostile.html.split('<img').length - 1, 1);
+  const insecure = buildInvitationEmail({ ...base, logoUrl: 'javascript:alert(1)' });
+  assert.ok(!insecure.html.includes('<img'), 'only https logos are used');
 });

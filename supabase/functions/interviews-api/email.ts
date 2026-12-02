@@ -8,6 +8,8 @@ export interface InvitationInput {
   jobTitle: string;
   companyName: string;
   brandColor?: string | null;
+  /** The company logo (public https address); without it the company name shows as text. */
+  logoUrl?: string | null;
   link: string;
   code: string;
   expiresAt: string;
@@ -201,7 +203,7 @@ export function buildInvitationEmail(input: InvitationInput): InvitationEmail {
   const name = singleLine(input.name, 120) || c.fallbackName;
   const job = singleLine(input.jobTitle, 120) || c.fallbackJob;
   const company = singleLine(input.companyName, 80) || c.fallbackCompany;
-  const colors = mailColors(/^#[0-9a-fA-F]{6}$/.test(input.brandColor || "") ? String(input.brandColor) : "#315f4a");
+  const colors = mailColors(/^#[0-9a-fA-F]{6}$/.test(input.brandColor || "") ? String(input.brandColor) : "#1f6b4a");
   const accent = colors.accent;
   const until = formatDate(input.expiresAt, c.locale);
 
@@ -234,12 +236,12 @@ export function buildInvitationEmail(input: InvitationInput): InvitationEmail {
         <td align="center">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e2e9e4;border-radius:12px;">
             <tr>
-              <td style="padding:0;line-height:0;font-size:0;">
-                <img src="${HEADER_URL}" width="520" height="110" alt="Nellio" style="display:block;width:100%;max-width:520px;height:auto;border:0;outline:none;">
-              </td>
+              <td style="padding:28px 32px 0;">${/^https:\/\//i.test(input.logoUrl || "")
+                ? `<img src="${escapeHtml(String(input.logoUrl))}" alt="${co}" height="44" style="display:block;height:44px;width:auto;max-width:220px;border:0;outline:none;font-size:20px;font-weight:700;color:#17251e;">`
+                : `<span style="font-size:20px;font-weight:700;color:#17251e;">${co}</span>`}</td>
             </tr>
             <tr>
-              <td style="padding:32px;">
+              <td style="padding:24px 32px 32px;">
                 <p style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:${colors.strong};font-weight:700;">${input.isResend ? c.labelResend : c.labelNew}</p>
                 <h1 style="margin:0 0 20px;font-size:22px;line-height:1.3;color:#17251e;">${c.heading(n)}</h1>
                 <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#34463a;">${c.introHtml(co, j)}</p>
