@@ -1,9 +1,9 @@
-/*
+﻿/*
  * The texts of the candidate interview page in the three languages of an interview: English, Portuguese (Brazil) and Spanish.
  * The language of an interview is the language of the job description (owner decision, 2026-11-04) and the page shows ONLY that
  * language. The server tells the page which one (the `language` of the `open` answer). No DOM and no network, so Node can test it.
  * In the browser it is window.WitcherI18n; in Node it is module.exports. Keys ending in Html carry markup: fill them with values
- * that were already escaped. "Powered by Witcher" is the brand line and stays the same in every language.
+ * that were already escaped. "Powered by Nellio" is the brand line and stays the same in every language.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -18,7 +18,7 @@
     en: {
       loading: 'Loading your interview…',
       documentTitle: 'Interview · {company}',
-      documentTitleDefault: 'Interview · Witcher',
+      documentTitleDefault: 'Interview · Nellio',
       needHelp: 'Need help?',
       helpText: 'Find a quiet place, allow microphone access when the browser asks, and use a recent version of Chrome, Edge, Firefox or Safari. If something does not work, contact the hiring team that invited you.',
       footer: 'Your voice is turned into text by an AI service. The audio is not stored; only the text of your answers is kept and shared with the hiring team.',
@@ -121,7 +121,7 @@
     pt: {
       loading: 'Carregando a sua entrevista…',
       documentTitle: 'Entrevista · {company}',
-      documentTitleDefault: 'Entrevista · Witcher',
+      documentTitleDefault: 'Entrevista · Nellio',
       needHelp: 'Precisa de ajuda?',
       helpText: 'Procure um lugar silencioso, permita o acesso ao microfone quando o navegador pedir e use uma versão recente do Chrome, Edge, Firefox ou Safari. Se algo não funcionar, fale com a equipe de contratação que convidou você.',
       footer: 'A sua voz é transformada em texto por um serviço de IA. O áudio não é guardado; só o texto das suas respostas é mantido e compartilhado com a equipe de contratação.',
@@ -224,7 +224,7 @@
     es: {
       loading: 'Cargando su entrevista…',
       documentTitle: 'Entrevista · {company}',
-      documentTitleDefault: 'Entrevista · Witcher',
+      documentTitleDefault: 'Entrevista · Nellio',
       needHelp: '¿Necesita ayuda?',
       helpText: 'Busque un lugar tranquilo, permita el acceso al micrófono cuando el navegador lo pida y use una versión reciente de Chrome, Edge, Firefox o Safari. Si algo no funciona, contacte al equipo de contratación que le invitó.',
       footer: 'Su voz se convierte en texto mediante un servicio de IA. El audio no se guarda; solo el texto de sus respuestas se conserva y se comparte con el equipo de contratación.',

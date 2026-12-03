@@ -1,4 +1,4 @@
-const test = require('node:test');
+﻿const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -89,7 +89,7 @@ test('the page takes every text from the dictionary and shows one language only'
   assert.ok(js.includes('document.documentElement.lang'), 'the page tells the browser its language');
   assert.ok(js.includes('Core.stateScreen(state, S.lang)'));
   assert.equal(/Core\.errorText\(/.test(js.replace('const errText = (code, extra) => Core.errorText(code, extra, S.lang);', '')), false, 'every error text goes through the language');
-  assert.ok(js.includes('Powered by Witcher'), 'the brand line is the same in every language');
+  assert.ok(js.includes('Powered by Nellio'), 'the brand line is the same in every language');
   const html = read('interview.html');
   assert.ok(html.indexOf('interview-i18n.js') < html.indexOf('interview-core.js'), 'the dictionary loads before the code that uses it');
   assert.match(html, /interview-i18n\.js\?v=[\w-]+/);

@@ -1,4 +1,4 @@
-// Interview invitation e-mail: pure helpers with no Deno or network access, so they can be unit-tested in Node.
+﻿// Interview invitation e-mail: pure helpers with no Deno or network access, so they can be unit-tested in Node.
 // E-mail clients cannot read CSS variables, so the brand colours below are written out on purpose.
 // The e-mail is written in the language of the interview (the language of the job): English, Portuguese or Spanish.
 import { DEFAULT_LANGUAGE, type Lang, nativeName } from "./language.ts";
@@ -79,7 +79,7 @@ export function escapeHtml(value: string): string {
 
 /** Display name for the From header: no quotes, angle brackets or other characters that could break the header. */
 export function safeDisplayName(value: string): string {
-  return singleLine(value, 60).replace(/["<>@\\,;:()[\]]/g, "").trim() || "Witcher";
+  return singleLine(value, 60).replace(/["<>@\\,;:()[\]]/g, "").trim() || "Nellio";
 }
 
 interface Copy {
@@ -126,7 +126,7 @@ const COPY: Record<Lang, Copy> = {
     resendNote: "(This code replaces any code from an earlier e-mail.)",
     validUntil: (date) => `The invitation is valid until ${date}. You will need a quiet place and a working microphone.`,
     needs: "You will need a quiet place and a working microphone.",
-    automated: (company) => `This is an automated message sent by Witcher on behalf of ${company}. Please do not reply to this e-mail.`,
+    automated: (company) => `This is an automated message sent by Nellio on behalf of ${company}. Please do not reply to this e-mail.`,
     labelNew: "Interview invitation",
     labelResend: "Interview reminder",
     heading: (name) => `Hi ${name}, you are invited to an interview.`,
@@ -134,7 +134,7 @@ const COPY: Record<Lang, Copy> = {
     codeLabelResend: "Your access code (replaces any earlier code)",
     button: "Start your interview",
     validShort: (date) => `Valid until ${date}. `,
-    footer: (company) => `Automated message sent by Witcher on behalf of ${company}. Please do not reply to this e-mail.`,
+    footer: (company) => `Automated message sent by Nellio on behalf of ${company}. Please do not reply to this e-mail.`,
   },
   pt: {
     locale: "pt-BR",
@@ -152,7 +152,7 @@ const COPY: Record<Lang, Copy> = {
     resendNote: "(Este código substitui qualquer código de um e-mail anterior.)",
     validUntil: (date) => `O convite é válido até ${date}. Você vai precisar de um lugar silencioso e de um microfone funcionando.`,
     needs: "Você vai precisar de um lugar silencioso e de um microfone funcionando.",
-    automated: (company) => `Esta é uma mensagem automática enviada pelo Witcher em nome de ${company}. Por favor, não responda a este e-mail.`,
+    automated: (company) => `Esta é uma mensagem automática enviada pelo Nellio em nome de ${company}. Por favor, não responda a este e-mail.`,
     labelNew: "Convite para entrevista",
     labelResend: "Lembrete de entrevista",
     heading: (name) => `Olá, ${name}, você foi convidado(a) para uma entrevista.`,
@@ -160,7 +160,7 @@ const COPY: Record<Lang, Copy> = {
     codeLabelResend: "Seu código de acesso (substitui qualquer código anterior)",
     button: "Começar a entrevista",
     validShort: (date) => `Válido até ${date}. `,
-    footer: (company) => `Mensagem automática enviada pelo Witcher em nome de ${company}. Por favor, não responda a este e-mail.`,
+    footer: (company) => `Mensagem automática enviada pelo Nellio em nome de ${company}. Por favor, não responda a este e-mail.`,
   },
   es: {
     locale: "es-ES",
@@ -178,7 +178,7 @@ const COPY: Record<Lang, Copy> = {
     resendNote: "(Este código reemplaza cualquier código de un correo anterior.)",
     validUntil: (date) => `La invitación es válida hasta el ${date}. Necesitará un lugar tranquilo y un micrófono que funcione.`,
     needs: "Necesitará un lugar tranquilo y un micrófono que funcione.",
-    automated: (company) => `Este es un mensaje automático enviado por Witcher en nombre de ${company}. Por favor, no responda a este correo.`,
+    automated: (company) => `Este es un mensaje automático enviado por Nellio en nombre de ${company}. Por favor, no responda a este correo.`,
     labelNew: "Invitación a entrevista",
     labelResend: "Recordatorio de entrevista",
     heading: (name) => `Hola, ${name}, está invitado(a) a una entrevista.`,
@@ -186,7 +186,7 @@ const COPY: Record<Lang, Copy> = {
     codeLabelResend: "Su código de acceso (reemplaza cualquier código anterior)",
     button: "Comenzar la entrevista",
     validShort: (date) => `Válido hasta el ${date}. `,
-    footer: (company) => `Mensaje automático enviado por Witcher en nombre de ${company}. Por favor, no responda a este correo.`,
+    footer: (company) => `Mensaje automático enviado por Nellio en nombre de ${company}. Por favor, no responda a este correo.`,
   },
 };
 
@@ -264,5 +264,5 @@ export function buildInvitationEmail(input: InvitationInput): InvitationEmail {
   </body>
 </html>`;
 
-  return { subject, text, html, fromName: safeDisplayName(`${company} via Witcher`) };
+  return { subject, text, html, fromName: safeDisplayName(`${company} via Nellio`) };
 }

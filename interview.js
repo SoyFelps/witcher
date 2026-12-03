@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Candidate interview page: link -> access code -> consent -> microphone test -> interview -> done.
  * Everything the server needs goes through the `session` edge function. The audio only lives in this browser
  * until it is sent; it is never stored. Needs interview-core.js (WitcherCore) and supabase-config.js first.
@@ -163,14 +163,14 @@
   function header() {
     const b = S.branding;
     const initial = esc(((b && b.company) || 'W').trim().charAt(0).toUpperCase() || 'W');
-    const name = esc((b && b.company) || 'Witcher');
+    const name = esc((b && b.company) || 'Nellio');
     const hasLogo = Boolean(b && b.logoUrl && /^https:\/\//.test(b.logoUrl));
     // The logo usually already carries the company name, so with a logo the name is not repeated as text (it stays as the image's alt text).
     const logo = hasLogo
       ? `<img class="w-logo" src="${esc(b.logoUrl)}" alt="${name}">`
       : `<span class="w-mark">${initial}</span>`;
     return `<header class="w-top">
-      <div class="w-top-brand">${logo}${hasLogo ? '' : `<span class="w-company">${name}</span>`}<span class="w-powered">Powered by Witcher</span></div>
+      <div class="w-top-brand">${logo}${hasLogo ? '' : `<span class="w-company">${name}</span>`}<span class="w-powered">Powered by Nellio</span></div>
       <button class="w-help" type="button" data-action="help" aria-expanded="false">${esc(T('needHelp'))}</button>
     </header>
     <div class="w-help-panel" id="help" hidden>${esc(T('helpText'))}</div>`;
@@ -322,7 +322,7 @@
     const list = document.getElementById('msgs');
     if (!list) return;
     clearCurrent(list); // only the question being answered is highlighted
-    const company = esc((S.branding && S.branding.company) || 'Witcher');
+    const company = esc((S.branding && S.branding.company) || 'Nellio');
     const html = role === 'ai'
       ? `<div class="w-msg w-msg-ai"><span class="w-ai-icon" aria-hidden="true">✦</span><div class="w-msg-body">
           <div class="w-msg-meta"><strong>${company}</strong> <span class="w-tag">${esc(T('aiTag'))}</span> <span>${esc(entry.time)}</span>${extra && extra.current ? ' <span class="w-turn">' + esc(extra.turnLabel || T('yourTurnLabel')) + '</span>' : ''}</div>
