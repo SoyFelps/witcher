@@ -148,7 +148,7 @@ test('the session function uses the language of the interview everywhere it talk
   assert.ok(src.includes('body.version !== consentVersionFor(langOf(row))'));
   assert.ok(src.includes('!sameLanguage(langOf(row), analysis.language)'), 'the impression rule compares with the language of the job');
   assert.ok(src.includes('followUpFallback(langOf(row))') && src.includes('closingText(langOf(row))'));
-  assert.ok(src.includes('language: langOf(row),\n      });') || src.includes('language: langOf(row) },'), 'the AI receives the language');
+  assert.ok(/language: langOf\(row\),\n {6,8}\}\);/.test(src) || src.includes('language: langOf(row) },'), 'the AI receives the language');
   assert.equal(/isEnglish/.test(src), false, 'the English-only check is gone from the session function');
 });
 

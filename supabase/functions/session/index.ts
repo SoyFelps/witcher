@@ -21,6 +21,7 @@ import {
   type Phase,
   secondsLeft,
   SESSION_HOURS,
+  silentRecording,
 } from "./flow.ts";
 
 // Everything the candidate's browser does goes through here. The browser never reads a table. Audio is held in
@@ -244,36 +245,41 @@ async function actionAnswer(req: Request, body: Record<string, unknown>) {
     const audio = body.audio;
     if (typeof audio !== "string" || audio.length < 4 || audio.length > MAX_AUDIO_BASE64_CHARS) return fail(req, 400, "audio_invalid");
     const mimeType = typeof body.mimeType === "string" ? body.mimeType.slice(0, 80) : "audio/webm";
-    const provider = aiProvider();
-    if (!provider) return fail(req, 503, "ai_not_configured");
-    // The question this answer belongs to (the follow-up text is the last AI message).
-    let promptText = questionText;
-    if (position.phase === "followup") {
-      const { data: last } = await admin!.from("interview_messages").select("body").eq("interview_id", row.id).eq("role", "ai").order("seq", { ascending: false }).limit(1);
-      promptText = last?.[0]?.body ?? questions[position.qIndex];
-    }
-    const usage = createUsageRecorder(); // tokens used by this answer (numbers only), saved whether the AI answered or not
-    try {
-      analysis = await provider.analyseAnswer({
-        onUsage: usage.onUsage,
-        job: row.job_title,
-        role: row.role_title,
-        company: row.company_name,
-        question: promptText ?? "",
-        isFollowUp: position.phase === "followup",
-        earlierQuestions: questions.slice(0, position.qIndex),
-        laterQuestions: questions.slice(position.qIndex + 1),
-        audioBase64: audio,
-        mimeType,
-        durationSeconds,
-        language: langOf(row),
-      });
-    } catch (error) {
-      console.error("AI analysis failed:", error instanceof Error ? error.message : "unknown error");
+    // The page heard nothing during this recording: no speech, and the AI is not asked (it can invent words for silence).
+    if (silentRecording(body.peakLevel)) {
+      analysis = { transcript: "[No speech detected]", onTopic: false, offensive: false, language: "und", followUp: null };
+    } else {
+      const provider = aiProvider();
+      if (!provider) return fail(req, 503, "ai_not_configured");
+      // The question this answer belongs to (the follow-up text is the last AI message).
+      let promptText = questionText;
+      if (position.phase === "followup") {
+        const { data: last } = await admin!.from("interview_messages").select("body").eq("interview_id", row.id).eq("role", "ai").order("seq", { ascending: false }).limit(1);
+        promptText = last?.[0]?.body ?? questions[position.qIndex];
+      }
+      const usage = createUsageRecorder(); // tokens used by this answer (numbers only), saved whether the AI answered or not
+      try {
+        analysis = await provider.analyseAnswer({
+          onUsage: usage.onUsage,
+          job: row.job_title,
+          role: row.role_title,
+          company: row.company_name,
+          question: promptText ?? "",
+          isFollowUp: position.phase === "followup",
+          earlierQuestions: questions.slice(0, position.qIndex),
+          laterQuestions: questions.slice(position.qIndex + 1),
+          audioBase64: audio,
+          mimeType,
+          durationSeconds,
+          language: langOf(row),
+        });
+      } catch (error) {
+        console.error("AI analysis failed:", error instanceof Error ? error.message : "unknown error");
+        await saveUsage(admin!, row.id, usage);
+        return fail(req, 502, "ai_unavailable");
+      }
       await saveUsage(admin!, row.id, usage);
-      return fail(req, 502, "ai_unavailable");
     }
-    await saveUsage(admin!, row.id, usage);
   }
 
   const next = nextStep(position, questions.length, { skipped, onTopic: analysis.onTopic, offensive: analysis.offensive });

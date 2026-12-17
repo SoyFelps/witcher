@@ -511,7 +511,8 @@
       rec.state = 'stopped';
       clearInterval(rec.sampler);
       if (!blob.size) { S.mode = 'idle'; setNotice(Mic.muted ? T('micMuted') : T('nothingRecorded')); renderDock(); return; }
-      S.take = { blob, url: URL.createObjectURL(blob), seconds, voiced: Core.hasVoice(Math.max(rec.peak, Mic.level)) };
+      const peak = Math.max(rec.peak, Mic.level);
+      S.take = { blob, url: URL.createObjectURL(blob), seconds, peak, voiced: Core.hasVoice(peak) };
       S.mode = 'recorded';
       renderDock();
     };
@@ -591,7 +592,7 @@
     let body = { action: 'answer', sessionToken: S.token, qIndex: prompt.qIndex, phase: prompt.phase };
     if (skip) body.skip = true;
     else {
-      try { body = { ...body, audio: await blobToBase64(take.blob), mimeType: take.blob.type || 'audio/webm', durationSeconds: take.seconds }; }
+      try { body = { ...body, audio: await blobToBase64(take.blob), mimeType: take.blob.type || 'audio/webm', durationSeconds: take.seconds, peakLevel: Math.round(take.peak * 1000) / 1000 }; }
       catch (error) { S.mode = previous; setNotice(T('readFail')); renderDock(); return; }
     }
     const result = await api(body);

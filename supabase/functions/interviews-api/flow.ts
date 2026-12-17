@@ -10,6 +10,13 @@ export const SESSION_HOURS = 3;
 /** The consent text differs per language and since 2026-11-04 it says in which language to answer, so the version names the language too. */
 export const consentVersionFor = (lang: Lang): string => `2026-11-04-v2-${lang}`;
 export const MAX_AUDIO_BASE64_CHARS = 14_000_000; // about 10 MB of audio, far more than 3 minutes of speech
+/** The interview page reports the loudest moment of each recording (0 to 1, the scale of its level bar, VOICE_MIN_LEVEL in interview-core.js).
+    Below this only silence was captured: the answer counts as "no speech" and is never sent to the AI, which can invent words for pure
+    silence (seen on staging on 2026-12-17). A page that sends no level (an older one) is not affected. */
+export const VOICE_MIN_LEVEL = 0.06;
+export function silentRecording(peakLevel: unknown): boolean {
+  return typeof peakLevel === "number" && Number.isFinite(peakLevel) && peakLevel >= 0 && peakLevel < VOICE_MIN_LEVEL;
+}
 
 export type Phase = "question" | "followup";
 export interface Position { qIndex: number; phase: Phase }

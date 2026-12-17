@@ -292,3 +292,22 @@ test('the invitation e-mail button stays visible and readable for white, pale an
   assert.equal(mailColors('#315f4a').edge, '#315f4a', 'a colour that already works is unchanged');
   assert.doesNotMatch(buildInvitationEmail({ ...base, brandColor: '#ffffff' }).html, /background:#ffffff;color:#ffffff/, 'never white text on a white button');
 });
+
+test('a recording the page heard as silent is "no speech" and never reaches the AI (2026-12-17)', async () => {
+  const { silentRecording, VOICE_MIN_LEVEL } = await flow();
+  assert.equal(VOICE_MIN_LEVEL, 0.06, 'the same threshold as the page (interview-core.js)');
+  assert.ok(silentRecording(0) && silentRecording(0.059));
+  assert.ok(!silentRecording(0.06) && !silentRecording(0.4) && !silentRecording(1));
+  for (const missing of [undefined, null, '0', NaN, -1, Infinity, {}]) assert.equal(silentRecording(missing), false, 'an older page that sends no level keeps working');
+  assert.equal(read('supabase/functions/session/flow.ts'), read('supabase/functions/interviews-api/flow.ts'));
+  const index = read('supabase/functions/session/index.ts');
+  const guard = index.indexOf('if (silentRecording(body.peakLevel)) {');
+  assert.ok(guard > 0, 'the session function checks the level');
+  assert.ok(guard < index.indexOf('const provider = aiProvider();'), 'before the AI is chosen');
+  assert.ok(guard < index.indexOf('provider.analyseAnswer('), 'before the AI is called');
+  assert.match(index.slice(guard, guard + 220), /transcript: "\[No speech detected\]", onTopic: false, offensive: false, language: "und", followUp: null/);
+  const page = read('interview.js');
+  assert.ok(page.includes('peakLevel: Math.round(take.peak * 1000) / 1000'), 'the page sends the loudest moment of the recording');
+  assert.ok(page.includes('S.take = { blob, url: URL.createObjectURL(blob), seconds, peak, voiced: Core.hasVoice(peak) };'));
+  assert.ok(read('interview.html').includes('interview.js?v=w12-20261217'), 'the page file version was bumped');
+});
