@@ -11,6 +11,9 @@ export interface AnswerContext {
   company: string;
   question: string;
   isFollowUp: boolean;
+  // The other main questions of this interview, only so the follow-up does not ask what another question asks (2026-12-17).
+  earlierQuestions?: string[];
+  laterQuestions?: string[];
   audioBase64: string;
   mimeType: string;
   durationSeconds?: number; // as reported by the page; only used to spot a transcript that is far too long for the audio

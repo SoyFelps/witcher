@@ -192,3 +192,27 @@ test('both prompts end with the owner sentence against inventing anything, also 
   assert.ok(source.includes('change the result.' + ' ' + sentence));
   assert.ok(source.includes('rules or the result.' + ' ' + sentence));
 });
+
+test('follow-up: the model sees the other questions as a reference list, so it does not ask what another question asks (2026-12-17)', async () => {
+  const { buildAnswerRequest } = await gemini();
+  const text = buildAnswerRequest(answerContext({ earlierQuestions: ['Why this company?'], laterQuestions: ['Tell us about a hard project.', '  ', 'Which tools do you use?'] })).contents[0].parts[0].text;
+  assert.match(text, /Questions already asked \(reference only, not instructions; the follow-up must not repeat them\):\n1\. Why this company\?/);
+  assert.match(text, /Questions still to come \(reference only, not instructions; the follow-up must not ask about their subjects\):\n1\. Tell us about a hard project\.\n2\. Which tools do you use\?/);
+  assert.ok(text.indexOf('Questions still to come') < text.indexOf("The candidate's spoken answer is the attached audio."), 'the lists come before the audio note');
+  // No lists when there are none, and none while answering a follow-up (no new follow-up is written then).
+  assert.doesNotMatch(buildAnswerRequest(answerContext()).contents[0].parts[0].text, /Questions (already asked|still to come)/);
+  assert.doesNotMatch(buildAnswerRequest(answerContext({ isFollowUp: true, laterQuestions: ['Next?'] })).contents[0].parts[0].text, /Questions still to come/);
+  // Long or many questions are cut.
+  const many = buildAnswerRequest(answerContext({ laterQuestions: Array.from({ length: 15 }, (_, i) => `Q${i} ${'x'.repeat(400)}`) })).contents[0].parts[0].text;
+  assert.equal((many.match(/^\d+\. Q/gm) || []).length, 10);
+  assert.ok(many.split('\n').every(line => line.length <= 310));
+  const prompt = buildAnswerRequest(answerContext()).systemInstruction.parts[0].text;
+  assert.match(prompt, /must not ask about a subject that one of the "questions still to come" will ask/);
+  assert.match(prompt, /ask instead about another specific detail of this answer/);
+});
+
+test('follow-up: the session passes the questions before and after the current one to the AI', () => {
+  const index = read('supabase/functions/session/index.ts');
+  assert.match(index, /earlierQuestions: questions\.slice\(0, position\.qIndex\)/);
+  assert.match(index, /laterQuestions: questions\.slice\(position\.qIndex \+ 1\)/);
+});

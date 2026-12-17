@@ -261,6 +261,8 @@ async function actionAnswer(req: Request, body: Record<string, unknown>) {
         company: row.company_name,
         question: promptText ?? "",
         isFollowUp: position.phase === "followup",
+        earlierQuestions: questions.slice(0, position.qIndex),
+        laterQuestions: questions.slice(position.qIndex + 1),
         audioBase64: audio,
         mimeType,
         durationSeconds,
