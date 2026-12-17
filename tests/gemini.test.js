@@ -209,6 +209,8 @@ test('follow-up: the model sees the other questions as a reference list, so it d
   const prompt = buildAnswerRequest(answerContext()).systemInstruction.parts[0].text;
   assert.match(prompt, /must not ask about a subject that one of the "questions still to come" will ask/);
   assert.match(prompt, /ask instead about another specific detail of this answer/);
+  assert.match(prompt, /do not ask for the details of a case, project, example or experience the candidate only mentioned/);
+  assert.match(prompt, /Never leave follow_up empty because of the other questions/);
 });
 
 test('follow-up: the session passes the questions before and after the current one to the AI', () => {
